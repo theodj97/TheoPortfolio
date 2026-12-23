@@ -1,0 +1,58 @@
+---
+import Giant from '../Giant.astro';
+import { evalPrompt } from '../../data/excerpts';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['prompt'] }
+const { t } = Astro.props;
+---
+
+<section class="scene white prompt" data-scene="prompt">
+  <div class="stage" data-sticky>
+    <div class="turn" data-turn>
+      <Giant lines={t.lines} max="min(12vw, 21svh)" />
+      <i class="stop over" data-stop data-form="envelope" data-from="0.02" data-to="0.14" data-ry="-18" data-rx="8" data-rz="10"></i>
+    </div>
+    <div class="ask">
+      <figure>
+        <blockquote lang="en">
+          <p class="sr-only">{evalPrompt}</p>
+          <p class="typed" aria-hidden="true" data-typed>{evalPrompt.split(' ').map((word) => (
+            <span class="word">{[...word].map((c) => <span class="c">{c}</span>)}<span class="c">&nbsp;</span></span>
+          ))}<i class="stop caret" data-stop data-caret data-form="caret" data-from="0.3" data-to="1" data-ry="-14" data-rx="4" data-spin="1" data-arc="60"></i></p>
+        </blockquote>
+        <figcaption data-caption>{t.caption}</figcaption>
+      </figure>
+      <p class="statement" data-statement>{t.statement}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(html.motion) .prompt { height: 360svh; }
+  .stage { padding: var(--g); display: grid; gap: clamp(60px, 12svh, 120px); align-content: center; }
+  .turn { position: relative; justify-self: center; text-align: center; padding-block: 8svh; }
+  .over { position: absolute; left: 60%; top: 30%; width: clamp(110px, 14vw, 220px); aspect-ratio: 1.45; }
+
+  figure { margin: 0; }
+  blockquote { margin: 0; }
+  .typed { position: relative; max-width: 17ch; font-family: var(--text); font-weight: 600; font-size: min(7.4vw, 12.5svh); line-height: 1.06; letter-spacing: -0.035em; }
+  .word { display: inline-block; white-space: pre; }
+  .caret { position: absolute; left: 0; top: 0; width: 0.36em; height: 0.86em; }
+  figcaption { margin-top: 26px; font-size: var(--small); font-weight: 500; color: var(--ink-2); max-width: 60ch; }
+  .statement { max-width: 44ch; font-size: var(--lead); font-weight: 500; line-height: 1.24; }
+
+  :global(html.motion) .turn, :global(html.motion) .ask { grid-area: 1 / 1; }
+  :global(html.motion) .stage { gap: 0; }
+  .ask { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(28px, 5svh, 56px) 20px; align-content: center; }
+  figure { grid-column: 1 / -1; }
+  .statement { grid-column: 6 / 13; }
+  :global(html.motion) .c { opacity: 0; }
+  :global(html.motion) figcaption, :global(html.motion) .statement { opacity: 0; }
+
+  @media (max-width: 800px) {
+    .typed { font-size: min(12.4vw, 9svh); max-width: 13ch; }
+    .statement { grid-column: 1 / -1; font-size: clamp(18px, 4.9vw, 24px); }
+    .over { left: 34%; top: -12%; }
+  }
+</style>

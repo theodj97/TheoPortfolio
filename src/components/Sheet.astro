@@ -1,0 +1,64 @@
+---
+import Giant from './Giant.astro';
+
+/** One page of the pile. The next sheet slides over it while it stays put. */
+interface Props {
+  id: string;
+  ground: 'blue' | 'white' | 'mist';
+  copy: { word: string; title: string; text: string };
+  file?: string;
+}
+const { id, ground, copy, file } = Astro.props;
+---
+
+<section class:list={['scene', 'sheet-scene', `sheet-${id}`]} data-scene={id} data-sheet>
+  <div class:list={['sheet', ground]} data-sticky>
+    <div class="inner" data-sheet-inner>
+      <Giant as="h3" class="word" lines={[copy.word]} max="min(16.5vw, 30svh)" />
+      <div class="about">
+        <h4>{copy.title}</h4>
+        <p>{copy.text}</p>
+        <slot name="note" />
+      </div>
+      <div class="proof">
+        {file && <p class="file"><code>{file}</code></p>}
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  html.motion .sheet-scene { height: 255svh; }
+  html.motion .sheet-scene + .sheet-scene { margin-top: -100svh; }
+  .sheet { display: grid; }
+  .sheet .inner {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: clamp(20px, 4.5svh, 56px) 20px;
+    padding: clamp(22px, 4.5svh, 48px) var(--g) clamp(26px, 5svh, 56px);
+  }
+  html:not(.motion) .sheet .inner { padding-block: 72px; }
+  .sheet .word { grid-column: 1 / -1; margin-left: -0.04em; }
+  .sheet .about { grid-column: 1 / 5; align-self: end; }
+  .sheet h4 { font-family: var(--display); font-weight: 700; font-size: clamp(23px, 2.2vw, 37px); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+  .sheet .about p { margin-top: 16px; max-width: 44ch; font-size: clamp(16px, 1.15vw, 19px); }
+  .sheet .proof { grid-column: 6 / 13; align-self: end; position: relative; min-width: 0; }
+  .sheet .file { margin-bottom: 14px; font-size: clamp(13px, 1vw, 15px); color: var(--ink-2); overflow-wrap: anywhere; }
+
+  @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+    .sheet .inner { gap: 18px; align-content: space-between; }
+    .sheet .about, .sheet .proof { grid-column: 1 / -1; }
+    .sheet .about { align-self: start; }
+    .sheet .about p { margin-top: 10px; max-width: 56ch; font-size: clamp(16px, 2.3vw, 22px); }
+    .sheet h4 { font-size: clamp(20px, 5.6vw, 40px); }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+    .sheet .inner { gap: 10px; padding-block: 16px 18px; }
+    .sheet .word { --fit: 0.8; }
+    .sheet h4 { font-size: 19px; }
+    .sheet .about p { margin-top: 6px; font-size: 15px; line-height: 1.36; }
+    .sheet .file { margin-bottom: 8px; font-size: 12px; }
+  }
+</style>

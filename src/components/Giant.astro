@@ -1,0 +1,43 @@
+---
+/** Giant uppercase headline. Letters are split on the server so nothing moves when JS arrives. */
+interface Props {
+  lines: string[];
+  as?: 'h1' | 'h2' | 'h3';
+  /** Largest size, as a CSS length. The longest line always fits the screen. */
+  max?: string;
+  class?: string;
+}
+const { lines, as: Tag = 'h2', max = '13vw', class: className } = Astro.props;
+const longest = Math.max(...lines.map((l) => l.length));
+---
+
+<Tag class:list={['giant', className]} style={`--max:${max};--chars:${longest}`}>
+  <span class="sr-only">{lines.join(' ')}</span>
+  <span class="giant-lines" aria-hidden="true" data-wake>
+    {lines.map((line) => (
+      <span class="ln"><span class="ln-in">{line.split(' ').map((word) => (
+        <span class="wd">{[...word].map((ch) => <span class="ch">{ch}</span>)}</span>
+      ))}</span></span>
+    ))}
+  </span>
+</Tag>
+
+<style is:global>
+  .giant {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: min(calc(var(--max) * var(--fit, 1)), calc((100vw - 2 * var(--g)) / (var(--chars) * 0.605)));
+    line-height: 0.88;
+    letter-spacing: -0.018em;
+    text-transform: uppercase;
+  }
+  /* Capitals carry accents in Spanish and French, so they need air above. */
+  :is([lang='es'], [lang='fr']) .giant { line-height: 1; --fit: 0.88; }
+
+  .giant-lines { position: relative; display: block; }
+  .ln, .ln-in { display: block; white-space: nowrap; }
+  .wd { display: inline-block; }
+  .wd + .wd { margin-left: 0.2em; }
+  .ch { display: inline-block; }
+</style>

@@ -1,0 +1,184 @@
+---
+import Giant from '../Giant.astro';
+import Sheet from '../Sheet.astro';
+import { denied, expectations, gates, layers, reviewer, rules } from '../../data/excerpts';
+import type { Dictionary } from '../../i18n';
+
+interface Props { method: Dictionary['method']; sheets: Dictionary['sheets'] }
+const { method, sheets } = Astro.props;
+---
+
+<section class="scene mist method" id="agents" data-scene="method">
+  <div class="head">
+    <Giant lines={method.lines} max="13vw" />
+    <i class="stop by" data-stop data-form="envelope" data-hold="0.1" data-ry="22" data-rx="8" data-rz="-8" data-spin="1"></i>
+  </div>
+  <p class="intro">{method.text}</p>
+</section>
+
+<div class="pile">
+  <Sheet id="rules" ground="blue" copy={sheets.rules} file="AGENTS.md">
+    <ol class="rules" lang="en" data-rules>
+      {rules.map((rule) => <li data-rule>{rule}</li>)}
+    </ol>
+    <i class="stop reader" data-stop data-rule-stop data-form="envelope" data-from="-0.18" data-to="0.4" data-ry="-24" data-rx="4" data-rz="-4"></i>
+  </Sheet>
+
+  <Sheet id="skills" ground="white" copy={sheets.skills} file="AGENTS.md, Where code goes">
+    <ol class="stairs" lang="en" data-stairs>
+      {layers.map((layer, i) => (
+        <li data-step style={`--i:${i}`}><code>{layer.path}</code><span>{layer.holds}</span></li>
+      ))}
+    </ol>
+    <i class="stop climber" data-stop data-step-stop data-form="container" data-from="-0.18" data-to="0.4" data-ry="-24" data-rx="10" data-spin="1"></i>
+  </Sheet>
+
+  <Sheet id="limits" ground="mist" copy={sheets.limits} file="opencode.json">
+    <ul class="limits" lang="en" data-limits>
+      {denied.map((command) => (
+        <li><code>{command}</code><span class="bar" data-bar></span><span class="deny" data-deny>deny</span></li>
+      ))}
+    </ul>
+    <i class="stop charger" data-stop data-charge-stop data-form="packet" data-from="-0.18" data-to="0.4" data-ry="-30" data-rx="6"></i>
+  </Sheet>
+
+  <Sheet id="review" ground="blue" copy={sheets.review} file=".opencode/agents/reviewer.md">
+    <div class="review" lang="en">
+      <pre data-review>{reviewer.map((line) => <span class="rl" data-rl>{line || ' '}</span>)}</pre>
+      <i class="stop red" data-reviewer></i>
+    </div>
+    <i class="stop waiter" data-stop data-form="envelope" data-from="-0.18" data-to="0.4" data-ry="26" data-rx="4" data-rz="5"></i>
+  </Sheet>
+
+  <Sheet id="gates" ground="white" copy={sheets.gates} file="/verify">
+    <div class="gates">
+      <ol data-gates>
+        {gates.map((gate, i) => (
+          <li>
+            <span class="door-wrap" aria-hidden="true"><span class="door" data-gate></span></span>
+            <span class="gate-name" lang="en">{gate}</span>
+            <strong data-result>{sheets.gates.results[i]}</strong>
+          </li>
+        ))}
+      </ol>
+      <i class="stop passer" data-stop data-pass-stop data-form="packet" data-from="-0.18" data-to="0.42" data-ry="-26" data-rx="8"></i>
+    </div>
+    <p slot="note" class="note">{sheets.gates.note}</p>
+  </Sheet>
+
+  <Sheet id="evals" ground="mist" copy={sheets.evals} file="evals/evals.json">
+    <ol class="evals" data-evals>
+      {expectations.map((count, i) => (
+        <li>
+          <span class="dots" aria-hidden="true" data-dots>{Array.from({ length: count }, () => <i data-dot></i>)}</span>
+          <strong>{count}<span class="sr-only"> {sheets.evals.unit}</span></strong>
+          <span class="eval-name">{sheets.evals.items[i]}</span>
+        </li>
+      ))}
+    </ol>
+    <i class="stop dropper" data-stop data-eval-stop data-form="packet" data-from="-0.18" data-to="0.46" data-ry="-18" data-rx="12"></i>
+  </Sheet>
+</div>
+
+<style>
+  .method { padding: clamp(100px, 20svh, 220px) var(--g) clamp(90px, 18svh, 190px); }
+  .head { position: relative; width: fit-content; max-width: 100%; }
+  .by { position: absolute; right: -2%; top: -24%; width: clamp(96px, 13vw, 210px); aspect-ratio: 1.45; }
+  .intro { margin: clamp(40px, 8svh, 90px) 0 0 auto; width: min(100%, 47vw); max-width: 40ch; font-size: var(--lead); font-weight: 500; line-height: 1.24; }
+  .pile { position: relative; }
+
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+
+  /* Rules */
+  .rules { counter-reset: rule; padding-right: clamp(66px, 7.4vw, 118px); font-size: clamp(14px, min(1.75vw, 2.85svh), 29px); font-weight: 600; line-height: 1.16; }
+  .rules li { counter-increment: rule; display: grid; grid-template-columns: 2.2em 1fr; padding: 0.3em 0; }
+  .rules li::before { content: counter(rule); font-variant-numeric: tabular-nums; color: var(--on-deep-2); }
+  .reader { position: absolute; left: 0; top: 0; width: clamp(58px, 6vw, 100px); aspect-ratio: 1.45; }
+
+  /* Skills */
+  .stairs { display: grid; gap: clamp(5px, 0.9svh, 10px); }
+  .stairs li { margin-left: calc(var(--i) * 8%); width: 68%; padding: clamp(5px, 1.35svh, 18px) clamp(14px, 1.4vw, 24px); background: var(--mist); display: grid; gap: 2px; transform-origin: left; }
+  .stairs code { font-size: clamp(13px, 1.2vw, 19px); font-weight: 600; }
+  .stairs span { font-size: clamp(13px, 1vw, 16px); color: var(--ink-2); }
+  .climber { position: absolute; left: 0; top: 0; width: clamp(44px, 5vw, 78px); aspect-ratio: 1; }
+
+  /* Limits */
+  .limits { display: grid; gap: clamp(10px, 2svh, 20px); }
+  .limits li { position: relative; display: flex; align-items: center; min-height: clamp(66px, 13svh, 122px); padding: 0 clamp(16px, 2vw, 32px); background: var(--paper); }
+  .limits code { font-size: clamp(17px, 2vw, 32px); font-weight: 600; }
+  .bar { position: absolute; top: -6px; bottom: -6px; right: 26%; width: clamp(9px, 0.9vw, 14px); border-radius: 7px; background: var(--red); }
+  .deny { position: absolute; left: calc(74% + 16px); font-weight: 700; font-size: clamp(16px, 1.7vw, 27px); color: var(--red-text); }
+  .charger { position: absolute; left: 0; top: 0; width: clamp(48px, 6vw, 92px); aspect-ratio: 1.3; }
+
+  /* Review */
+  .review { position: relative; }
+  .review pre { margin: 0; font-family: var(--mono); font-size: clamp(12.5px, min(1.35vw, 2.6svh), 22px); line-height: 1.5; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rl { display: block; width: fit-content; max-width: calc(100% - 90px); padding-inline: 6px; margin-inline: -6px; }
+  .red { position: absolute; right: 0; top: 0; width: clamp(52px, 6vw, 96px); aspect-ratio: 1.15; }
+  .waiter { position: absolute; right: 0; bottom: calc(100% + 1svh); width: clamp(64px, 8.4vw, 140px); aspect-ratio: 1.45; }
+
+  /* Gates */
+  .gates { position: relative; }
+  .gates ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1vw, 16px); }
+  .gates li { display: grid; align-content: start; }
+  .door-wrap { height: clamp(110px, 25svh, 240px); margin-bottom: 14px; background: var(--mist); overflow: clip; }
+  .door { display: block; height: 100%; background: var(--deep); transform-origin: top; }
+  html:not(.motion) .door { transform: scaleY(0.12); }
+  .gate-name { font-weight: 500; font-size: clamp(13px, 1.1vw, 18px); color: var(--ink-2); }
+  .gates strong { font-size: clamp(14px, 1.3vw, 21px); line-height: 1.2; }
+  .passer { position: absolute; left: 0; top: 0; width: clamp(40px, 5.4vw, 84px); aspect-ratio: 1.3; }
+  .sheet-gates .note { font-size: var(--small); color: var(--ink-2); }
+
+  /* Evals */
+  .evals { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.2vw, 20px); align-items: end; }
+  .evals li { display: grid; grid-template-rows: 1fr auto minmax(4.2em, auto); align-content: end; }
+  .dots { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(3px, 0.4vw, 6px); direction: ltr; align-content: end; }
+  .dots i { height: clamp(7px, min(2.2vw, 3.5svh), 40px); border-radius: 4px; background: var(--deep); }
+  .evals strong { margin-top: 12px; font-family: var(--display); font-size: clamp(22px, 2.6vw, 42px); line-height: 1; }
+  .eval-name { margin-top: 4px; font-size: clamp(13px, 1.02vw, 16px); line-height: 1.25; color: var(--ink-2); }
+  .dropper { position: absolute; left: 0; top: 0; width: clamp(40px, 5vw, 76px); aspect-ratio: 1.3; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .rules { font-size: clamp(16px, min(3.4vw, 2.2svh), 32px); }
+    .stairs li { padding-block: clamp(9px, 1.9svh, 28px); }
+    .stairs code { font-size: clamp(13px, 2.2vw, 22px); }
+    .stairs span { font-size: clamp(13px, 1.9vw, 18px); }
+    .limits li { min-height: clamp(60px, 11svh, 150px); }
+    .limits code { font-size: clamp(17px, 3.4vw, 34px); }
+    .deny { font-size: clamp(16px, 3vw, 30px); }
+    .review pre { font-size: clamp(12.5px, min(2.4vw, 1.9svh), 23px); }
+    .door-wrap { height: clamp(110px, 30svh, 460px); }
+    .gate-name, .eval-name { font-size: clamp(12px, 1.8vw, 17px); }
+    .gates strong { font-size: clamp(13px, 2.1vw, 21px); }
+    .dots i { height: clamp(7px, min(4.6vw, 2.9svh), 40px); }
+  }
+
+  @media (max-width: 800px) {
+    .intro { width: 100%; }
+    .by { top: -58%; right: 0; }
+    .evals li { grid-template-rows: 1fr auto minmax(5.2em, auto); }
+    .eval-name { hyphens: auto; overflow-wrap: anywhere; }
+    .waiter { bottom: auto; top: -34px; right: 0; }
+    .bar { right: 24%; }
+    .deny { left: calc(76% + 10px); }
+  }
+
+  /* Six columns are too narrow for words: the counts stay, the names go to screen readers. */
+  @media (max-width: 560px) {
+    .evals li { grid-template-rows: 1fr auto; }
+    .eval-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+
+  /* Phones with the browser bars showing: same content, tighter. */
+  @media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+    .rules { font-size: 13.5px; padding-right: 60px; line-height: 1.14; }
+    .rules li { padding: 0.17em 0; grid-template-columns: 1.8em 1fr; }
+    .reader { width: 50px; }
+    .stairs { gap: 4px; }
+    .stairs li { margin-left: calc(var(--i) * 5%); width: 80%; padding: 5px 10px; gap: 0; }
+    .stairs code { font-size: 12.5px; }
+    .stairs span { font-size: 12px; line-height: 1.25; }
+    .climber { width: 34px; }
+    .door-wrap { height: 22svh; }
+  }
+</style>

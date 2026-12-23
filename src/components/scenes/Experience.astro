@@ -1,0 +1,95 @@
+---
+import Giant from '../Giant.astro';
+import { jobs, toolbox } from '../../data/profile';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['experience'] }
+const { t } = Astro.props;
+
+const groups = [
+  [t.groups.agents, t.agentTools],
+  [t.groups.backend, toolbox.backend],
+  [t.groups.messaging, toolbox.messaging],
+  [t.groups.cloud, toolbox.cloud],
+  [t.groups.data, toolbox.data],
+  [t.groups.testing, [...toolbox.testing, t.loadTesting]],
+  [t.groups.education, t.education],
+  [t.groups.languages, t.languages],
+] as const;
+---
+
+<section class="scene mist experience" id="experience" data-scene="experience">
+  <div class="head">
+    <Giant lines={t.lines} max="15vw" />
+    <i class="stop by" data-stop data-form="envelope" data-hold="0.12" data-after="1.1" data-line="0.42" data-ry="-22" data-rx="8" data-rz="9"></i>
+  </div>
+
+  <div class="jobs">
+    {jobs.map((job, i) => (
+      <details name="job" open={i === 0}>
+        <summary>
+          <span class="company">{job.company}{job.client && <span class="client"> {job.client}</span>}</span>
+          <span class="role">{t.role[job.role]}</span>
+          <span class="when">{t.jobs[job.id].when}</span>
+          <span class="mark" aria-hidden="true"></span>
+        </summary>
+        <div class="more">
+          <ul>{t.jobs[job.id].points.map((point) => <li>{point}</li>)}</ul>
+          <p>{job.tech.join(', ')}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+
+  <h3 class="tools-title">{t.toolbox}</h3>
+  <dl>
+    {groups.map(([name, items]) => (
+      <div><dt>{name}</dt><dd>{items.join(', ')}</dd></div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .experience { padding: clamp(100px, 20svh, 220px) var(--g); }
+  .head { position: relative; width: fit-content; max-width: 100%; }
+  .by { position: absolute; right: 7%; top: -46%; width: clamp(80px, 11vw, 180px); aspect-ratio: 1.45; }
+
+  .jobs { margin-top: clamp(50px, 10svh, 110px); border-bottom: 2px solid #d5dbea; }
+  details { border-top: 2px solid #d5dbea; interpolate-size: allow-keywords; }
+  summary { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px 20px; align-items: baseline; padding: 22px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .company { grid-column: 1 / 6; font-family: var(--display); font-weight: 700; font-size: clamp(23px, 2.5vw, 42px); line-height: 1.05; letter-spacing: -0.012em; }
+  .client { color: var(--ink-2); font-weight: 500; }
+  .role { grid-column: 6 / 9; font-weight: 500; }
+  .when { grid-column: 9 / 12; font-weight: 500; }
+  .mark { grid-column: 12; justify-self: end; align-self: center; position: relative; width: 20px; height: 20px; }
+  .mark::before, .mark::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: currentColor; transition: transform 0.35s var(--out); }
+  .mark::after { transform: rotate(90deg); }
+  details[open] .mark::after { transform: rotate(0); }
+  summary .company { transition: transform 0.4s var(--out); }
+  summary:hover .company { transform: translateX(10px); }
+
+  details::details-content { height: 0; overflow: clip; transition: height 0.45s var(--out), content-visibility 0.45s allow-discrete; }
+  details[open]::details-content { height: auto; }
+
+  .more { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; padding: 6px 0 34px; }
+  .more ul { grid-column: 1 / 6; margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; font-size: var(--body); line-height: 1.36; }
+  .more p { grid-column: 6 / 12; max-width: 52ch; color: var(--ink-2); font-size: var(--body); }
+
+  .tools-title { margin-top: clamp(70px, 13svh, 150px); }
+  dl { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(28px, 5svh, 52px) 20px; margin: 34px 0 0; }
+  dl div { grid-column: span 3; }
+  dt { font-weight: 700; }
+  dd { margin: 6px 0 0; max-width: 32ch; color: var(--ink-2); }
+
+  @media (max-width: 900px) {
+    .company { grid-column: 1 / 12; }
+    .mark { grid-column: 12; grid-row: 1; }
+    .role, .when { grid-column: 1 / 12; }
+    .role { margin-top: 4px; }
+    .when { color: var(--ink-2); }
+    .more ul, .more p { grid-column: 1 / -1; }
+    dl div { grid-column: span 6; }
+    .by { top: -112%; right: 0; }
+  }
+</style>

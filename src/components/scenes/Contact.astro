@@ -1,0 +1,48 @@
+---
+import Giant from '../Giant.astro';
+import Envelope from '../Envelope.astro';
+import { profile } from '../../data/profile';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['contact'] }
+const { t } = Astro.props;
+---
+
+<section class="scene blue contact" id="contact" data-scene="contact" data-contact>
+  <div class="talker">
+    <p class="reply" role="status" data-reply data-replies={JSON.stringify(t.replies)}>{t.replies[0]}</p>
+    <button type="button" class="poke" data-poke aria-label={t.poke}>
+      <i class="stop bubble" data-stop data-form="bubble" data-line="1" data-hold="0.1" data-cut data-ry="-14" data-rx="6" data-rz="-4" data-arc="0"></i>
+      <Envelope tail />
+    </button>
+  </div>
+  <Giant lines={t.lines} max="min(15.5vw, 27svh)" />
+  <div class="reach">
+    <p>{t.text}</p>
+    <ul>
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={profile.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+    </ul>
+  </div>
+  <p class="end">© 2026 {profile.name}</p>
+</section>
+
+<style>
+  .contact { min-height: 100svh; display: grid; grid-template-rows: 1fr auto auto auto; gap: clamp(26px, 5svh, 56px); padding: clamp(80px, 12svh, 140px) var(--g) 26px; }
+  .contact :global(.giant) { text-align: center; }
+  .talker { display: grid; justify-items: center; align-content: end; gap: 22px; }
+  .poke { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .bubble { width: clamp(150px, 17vw, 260px); aspect-ratio: 1.55; }
+  .reply { min-height: 1.2em; font-size: var(--lead); font-weight: 600; text-align: center; line-height: 1.2; }
+
+  .reach { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; align-items: end; }
+  .reach p { grid-column: 1 / 6; max-width: 28ch; font-size: var(--lead); font-weight: 500; line-height: 1.22; }
+  .reach ul { grid-column: 7 / 13; margin: 0; padding: 0; list-style: none; text-align: right; font-family: var(--display); font-weight: 700; font-size: clamp(22px, 2.9vw, 50px); line-height: 1.16; letter-spacing: -0.012em; }
+  .reach a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 94% / 100% 3px no-repeat; transition: background-size 0.5s var(--out); overflow-wrap: anywhere; }
+  .reach a:hover { background-size: 0 3px; background-position: 100% 94%; }
+  .end { font-size: var(--small); color: var(--on-deep-2); }
+
+  @media (max-width: 800px) {
+    .reach p, .reach ul { grid-column: 1 / -1; text-align: left; }
+  }
+</style>

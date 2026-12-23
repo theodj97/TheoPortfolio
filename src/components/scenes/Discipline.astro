@@ -1,0 +1,47 @@
+---
+import Giant from '../Giant.astro';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['discipline'] }
+const { t } = Astro.props;
+---
+
+<section class="scene white discipline" data-scene="discipline">
+  <div class="head"><Giant lines={t.lines} max="11vw" /></div>
+  <div class="map">
+    <table>
+      <thead>
+        <tr><th scope="col">{t.service}</th><th scope="col">{t.agent}</th></tr>
+      </thead>
+      <tbody>
+        {t.rows.map(([service, agent]) => (
+          <tr data-pair><td>{service}</td><td><span data-pair-to>{agent}</span></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <i class="stop enter" data-stop data-form="envelope" data-hold="0" data-line="0.55" data-ry="-20" data-rx="6" data-rz="-8" data-arc="0"></i>
+    <i class="stop leave" data-stop data-form="envelope" data-hold="0" data-line="0.55" data-ry="20" data-rx="6" data-rz="8" data-arc="0"></i>
+  </div>
+  <p class="closing">{t.closing}</p>
+</section>
+
+<style>
+  .discipline { padding: clamp(110px, 22svh, 240px) var(--g) clamp(100px, 20svh, 220px); }
+  .map { position: relative; margin-top: clamp(50px, 10svh, 120px); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { padding: 0 0 18px; text-align: left; font-size: var(--small); font-weight: 500; color: var(--ink-2); }
+  td { padding: clamp(16px, 2.9svh, 32px) 0; border-top: 2px solid var(--mist); font-family: var(--display); font-weight: 700; font-size: clamp(20px, 3.3vw, 58px); line-height: 1.04; letter-spacing: -0.015em; vertical-align: top; overflow-wrap: break-word; }
+  td:first-child { color: var(--ink-2); padding-right: 16%; font-weight: 500; }
+  td:last-child, th:last-child { padding-left: 7%; }
+  td span { display: inline-block; }
+  .enter, .leave { position: absolute; left: 50%; translate: -50% 0; width: clamp(50px, 7.4vw, 124px); aspect-ratio: 1.45; }
+  .enter { top: 0; }
+  .leave { bottom: 0; }
+  .closing { margin: clamp(60px, 11svh, 130px) 0 0 auto; width: min(100%, 47vw); max-width: 30ch; font-size: var(--lead); font-weight: 500; line-height: 1.24; }
+
+  @media (max-width: 800px) {
+    .closing { width: 100%; }
+    td:first-child { padding-right: 14%; }
+    td:last-child, th:last-child { padding-left: 12%; }
+  }
+</style>

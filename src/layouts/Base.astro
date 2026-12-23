@@ -1,0 +1,55 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/gabarito/wght.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource-variable/spline-sans-mono/wght.css';
+import displayFont from '@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url';
+import textFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import { defaultLocale, dictionaries, localePath, locales, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = dictionaries[locale];
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {Astro.site && <link rel="canonical" href={absolute(localePath(locale))} />}
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={absolute(localePath(l))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(localePath(defaultLocale))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:image" content={absolute('/og.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
+    <script is:inline>
+      // Decides before first paint whether this reader gets motion. Kept in sync with src/scripts/mode.ts.
+      (function () {
+        var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-height: 560px)').matches;
+        if (ok) document.documentElement.classList.add('motion', 'intro');
+        setTimeout(function () { document.documentElement.classList.remove('intro'); }, 4000);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{t.a11y.skip}</a>
+    <slot />
+    <canvas id="courier" transition:persist="courier" aria-hidden="true"></canvas>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

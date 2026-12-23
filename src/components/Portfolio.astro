@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './scenes/Hero.astro';
+import Start from './scenes/Start.astro';
+import Talk from './scenes/Talk.astro';
+import Prompt from './scenes/Prompt.astro';
+import Method from './scenes/Method.astro';
+import Discipline from './scenes/Discipline.astro';
+import Experience from './scenes/Experience.astro';
+import Contact from './scenes/Contact.astro';
+import { dictionaries, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = dictionaries[locale];
+---
+
+<Base locale={locale}>
+  <Header locale={locale} t={t} />
+  <main id="content">
+    <Hero t={t.hero} />
+    <Start t={t.start} />
+    <Talk t={t.talk} />
+    <Prompt t={t.prompt} />
+    <Method method={t.method} sheets={t.sheets} />
+    <Discipline t={t.discipline} />
+    <Experience t={t.experience} />
+    <Contact t={t.contact} />
+  </main>
+</Base>

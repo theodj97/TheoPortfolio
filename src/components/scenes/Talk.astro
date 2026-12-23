@@ -1,0 +1,83 @@
+---
+import Giant from '../Giant.astro';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['talk'] }
+const { t } = Astro.props;
+const lanes = ['Kafka', 'gRPC', 'Service Bus'];
+---
+
+<section class="scene blue talk" data-scene="talk">
+  <div class="stage" data-sticky>
+    <div class="head">
+      <Giant lines={t.lines} max="min(9.6vw, 17svh)" />
+    </div>
+
+    <div class="lanes" aria-hidden="true" data-lanes>
+      {lanes.map((lane, i) => (
+        <div class="lane">
+          <span class="dashes"><span data-dashes></span></span>
+          <span class="label">{lane}</span>
+          <span class="run">
+            {i === 1
+              ? <i class="stop runner" data-runner data-stop data-form="packet" data-from="0.13" data-to="0.88" data-ry="-26" data-rx="10" data-arc="30"></i>
+              : <i class="stop runner" data-runner data-twin></i>}
+          </span>
+        </div>
+      ))}
+      <div class="outbox" data-outbox><span class="door" data-door></span><span class="tag">{t.outbox}</span></div>
+      <i class="stop enter" data-stop data-form="envelope" data-from="-0.04" data-to="0.06" data-ry="-16" data-rx="6" data-rz="-6"></i>
+    </div>
+
+    <div class="beats">
+      {t.beats.map((beat) => (
+        <div class="beat" data-beat>
+          <div>
+            <h3>{beat.company}</h3>
+            <p class="when">{beat.when}</p>
+          </div>
+          <p class="text">{beat.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(html.motion) .talk { height: 400svh; }
+  .stage { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(24px, 4.4svh, 52px); padding: clamp(28px, 6svh, 64px) 0 clamp(28px, 6svh, 60px); }
+  .head, .beats { padding-inline: var(--g); }
+
+  .lanes { position: relative; display: grid; grid-template-rows: repeat(3, minmax(56px, 1fr)); --gap: clamp(8px, 1.4svh, 14px); gap: var(--gap); min-height: 220px; }
+  .lane { position: relative; background: var(--deep-2); overflow: clip; }
+  .label { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; font-weight: 600; font-size: clamp(15px, 1.3vw, 20px); color: var(--on-deep-2); background: var(--deep-2); padding-right: 14px; }
+  .dashes { position: absolute; inset: 0; overflow: clip; }
+  .dashes span {
+    position: absolute; left: 0; top: 50%; width: 300%; height: 3px; margin-top: -1.5px;
+    background: repeating-linear-gradient(90deg, rgb(185 196 238 / 0.4) 0 26px, transparent 26px 60px);
+  }
+  .run { position: absolute; inset: 0 var(--g); }
+  .runner { position: absolute; left: 0; top: 50%; height: min(64%, 92px, 15vw); aspect-ratio: 1.3; translate: 0 -50%; }
+  .enter { position: absolute; left: 50%; top: 50%; width: clamp(110px, 14vw, 210px); aspect-ratio: 1.45; translate: -50% -50%; }
+
+  .outbox { position: absolute; top: -10px; bottom: -10px; left: 66%; width: clamp(10px, 1vw, 16px); }
+  .door { position: absolute; inset: 0; border-radius: 8px; background: var(--on-deep); transform-origin: top; }
+  /* Beside the door, centred on the first lane like the lane's own name. */
+  .tag { position: absolute; top: calc(10px + (100% - 20px - 2 * var(--gap)) / 6); left: 100%; translate: 0 -50%; padding-inline: 14px; background: var(--deep-2); font-weight: 600; font-size: clamp(15px, 1.3vw, 20px); white-space: nowrap; }
+
+  .beats { display: grid; gap: 40px; }
+  @media (max-height: 640px) { .lanes { min-height: 180px; grid-template-rows: repeat(3, minmax(48px, 1fr)); } }
+  .beat { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px 20px; }
+  .beat > div { grid-column: 1 / 6; }
+  .when { margin-top: 8px; font-size: var(--small); font-weight: 500; color: var(--on-deep-2); }
+  .text { grid-column: 7 / 13; max-width: 54ch; font-size: var(--body); }
+  :global(html.motion) .beat { grid-area: 1 / 1; }
+  :global(html.motion) .beat + .beat { visibility: hidden; }
+
+  @media (max-width: 800px) {
+    .beat > div, .text { grid-column: 1 / -1; }
+    .label { top: 8px; translate: none; background: none; font-size: 13px; }
+    .tag { top: 18px; translate: none; background: none; padding-inline: 8px; font-size: 13px; }
+    .runner { top: 60%; }
+  }
+</style>

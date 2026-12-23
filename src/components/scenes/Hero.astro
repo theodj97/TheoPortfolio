@@ -1,0 +1,62 @@
+---
+import Giant from '../Giant.astro';
+import Envelope from '../Envelope.astro';
+import type { Dictionary } from '../../i18n';
+
+interface Props { t: Dictionary['hero'] }
+const { t } = Astro.props;
+---
+
+<section class="scene hero" data-scene="hero" data-hero>
+  <ul class="facts left" data-hero-side>{t.left.map((l) => <li>{l}</li>)}</ul>
+  <ul class="facts right" data-hero-side>{t.right.map((l) => <li>{l}</li>)}</ul>
+  <div class="title">
+    <Giant as="h1" lines={t.lines} max="min(17.2vw, 23.5svh)" />
+    <i class="stop land" data-stop data-form="envelope" data-line="0" data-hold="0.12" data-rx="8" data-ry="-20" data-rz="7"></i>
+    <Envelope class="hero-still" />
+  </div>
+  <p class="lead" data-hero-side>{t.lead}</p>
+  <p class="hint" data-hero-side>{t.hint}</p>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 20px;
+    min-height: 100svh;
+    padding: calc(var(--header) + 14px) var(--g) var(--g);
+    background: var(--mist);
+  }
+  .facts { margin: 0; padding: 0; list-style: none; font-size: var(--small); font-weight: 500; line-height: 1.35; }
+  .left { grid-column: 1 / 5; }
+  .right { grid-column: 8 / 13; text-align: right; }
+  .title { grid-column: 1 / -1; align-self: center; justify-self: center; position: relative; text-align: center; }
+  .lead { grid-column: 1 / 7; align-self: end; max-width: 31ch; font-size: clamp(19px, 1.7vw, 27px); font-weight: 500; line-height: 1.26; }
+  .hint { display: none; grid-column: 9 / 13; align-self: end; text-align: right; font-size: var(--small); font-weight: 500; }
+  :global(html.motion) .hint { display: block; }
+  @media (max-height: 680px) and (min-width: 701px) { .title :global(.giant) { --fit: 0.86; } }
+
+  .land { position: absolute; width: clamp(104px, min(15vw, 25svh), 270px); aspect-ratio: 1.45; right: -7%; top: 1%; }
+  .title :global(.hero-still) { position: absolute; right: -2%; top: -12%; rotate: 7deg; }
+
+  :global(:is([lang='es'], [lang='fr'])) .title :global(.giant) { --fit: 0.8; }
+  @media (max-height: 680px) and (min-width: 701px) { :global(:is([lang='es'], [lang='fr'])) .title :global(.giant) { --fit: 0.68; } }
+  /* Their first line is the longest, so the message lands just past its end. */
+  :global(:is([lang='es'], [lang='fr'])) .land { width: clamp(104px, min(12.5vw, 20svh), 220px); right: -17%; top: 3%; }
+
+  /* Hidden only until the script plays the entrance, with a time limit in the layout. */
+  :global(html.intro) .title :global(.ln) { clip-path: inset(-0.3em -0.2em 0); }
+  :global(html.intro) .title :global(.ln-in) { transform: translateY(110%); }
+  :global(html.intro) [data-hero-side] { opacity: 0; }
+
+  @media (max-width: 700px) {
+    .left { grid-column: 1 / 7; }
+    .right { grid-column: 7 / 13; }
+    .lead { grid-column: 1 / -1; max-width: 26ch; }
+    .hint { grid-column: 1 / -1; text-align: left; color: var(--ink-2); }
+    .land, :global(:is([lang='es'], [lang='fr'])) .land { width: clamp(104px, 27vw, 180px); top: -36%; right: 4%; }
+    .title :global(.hero-still) { top: -42%; }
+  }
+</style>

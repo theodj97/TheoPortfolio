@@ -1,0 +1,16 @@
+---
+/** Still version of the message, for readers without motion or WebGL. */
+interface Props { class?: string; tail?: boolean }
+const { class: className, tail = false } = Astro.props;
+---
+
+<svg class:list={['still', className]} viewBox="0 0 150 116" aria-hidden="true">
+  {tail
+    ? <path d="M38 6h74a32 32 0 0 1 0 84H66L36 113l5-23h-3a32 32 0 0 1 0-84Z" fill="#ffc700" />
+    : <>
+        <rect x="3" y="6" width="144" height="100" rx="15" fill="#ffc700" />
+        <path d="M8 13h134L84 66c-6 5-12 5-18 0Z" fill="#ffb300" />
+      </>}
+  <ellipse cx="60" cy={tail ? 48 : 40} rx="6" ry="9" fill="#0c1d5b" />
+  <ellipse cx="90" cy={tail ? 48 : 40} rx="6" ry="9" fill="#0c1d5b" />
+</svg>

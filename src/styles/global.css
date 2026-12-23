@@ -1,0 +1,76 @@
+:root {
+  --paper: #ffffff;
+  --mist: #eef1f7;
+  --ink: #0c1d5b;
+  --ink-2: #56618c;
+  --deep: #0c1d5b;
+  --deep-2: #1c3186;
+  --on-deep: #ffffff;
+  --on-deep-2: #b9c4ee;
+  --yellow: #ffc700;
+  --red: #e23a24;
+  --red-text: #c42c18;
+
+  --display: 'Gabarito Variable', 'Arial Black', sans-serif;
+  --text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+
+  --g: clamp(20px, 2.8vw, 48px);
+  --header: 64px;
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --body: clamp(17px, 1.25vw, 21px);
+  --lead: clamp(21px, 2.05vw, 34px);
+  --small: clamp(14px, 1.05vw, 16px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { margin: 0; overflow-x: clip; }
+a { color: inherit; }
+h3, h4, p { margin: 0; }
+h3 { font-family: var(--display); font-weight: 700; font-size: clamp(25px, 2.5vw, 42px); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code { font-family: var(--mono); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+[tabindex='-1']:focus { outline: none; }
+::selection { background: var(--yellow); color: var(--ink); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; top: 10px; left: 10px; z-index: 60; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* The message flies over the page and never blocks it. */
+#courier { position: fixed; inset: 0; z-index: 30; width: 100vw; height: 100lvh; pointer-events: none; display: none; }
+html.motion #courier { display: block; }
+html.over-message, html.over-message body { cursor: pointer; }
+
+.scene { position: relative; }
+.blue { background: var(--deep); color: var(--on-deep); --ink-2: var(--on-deep-2); }
+.mist { background: var(--mist); }
+.white { background: var(--paper); }
+
+/* Stops are the boxes the message sits on. Only their place and size matter. */
+.stop { display: none; pointer-events: none; }
+html.motion .stop { display: block; }
+.still { display: block; width: clamp(110px, 13vw, 190px); height: auto; }
+html.motion .still { display: none; }
+
+html.motion [data-sticky] { position: sticky; top: 0; height: 100svh; overflow: clip; }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
